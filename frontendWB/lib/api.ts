@@ -29,12 +29,13 @@ export async function authLocation(location_id: string, pin: string){
     return res.json();
 }
 
-export async function getProduct(barcode: string) {
+export async function getProduct(barcode: string, locationId?: string) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000); // 5 s timeout
 
     try {
-        const res = await fetch(`${API_URL}/products/${barcode}`, {
+        const locationQuery = locationId ? `?location_id=${encodeURIComponent(locationId)}` : "";
+        const res = await fetch(`${API_URL}/products/${barcode}${locationQuery}`, {
             signal: controller.signal,
             headers: { "X-Brand": process.env.NEXT_PUBLIC_BRAND! },
         });

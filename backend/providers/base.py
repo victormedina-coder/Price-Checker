@@ -9,7 +9,7 @@ class ProductProvider(ABC):
     """
 
     @abstractmethod
-    async def get_product(self, barcode: str) -> dict:
+    async def get_product(self, barcode: str, location_id: str | None = None) -> dict:
         """
         Busca un producto por código de barras o SKU.
         Retorna un dict con el producto parseado.

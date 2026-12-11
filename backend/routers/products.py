@@ -45,34 +45,37 @@ def get_provider(brand_cfg: BrandConfig) -> ProductProvider:
 
 
 @router.get("/{barcode}")
-async def get_product(barcode: str, x_brand: str = Header(default="")):
+async def get_product(barcode: str, location_id: str | None = None, x_brand: str = Header(default="")):
     if not x_brand:
         raise HTTPException(status_code=400, detail="Header 'X-Brand' requerido.")
     if not _BARCODE_RE.match(barcode):
         raise HTTPException(status_code=400, detail="Código de barras inválido.")
 
     brand_cfg = get_brand_config(x_brand)
+    if location_id is not None and location_id not in brand_cfg.location_pins:
+        logger.warning("INVALID LOCATION brand=%s location=%r", brand_cfg.brand, location_id)
+        raise HTTPException(status_code=400, detail="Sucursal inválida para esta marca.")
     provider  = get_provider(brand_cfg)
-    cache_key = f"{brand_cfg.brand}:{barcode}"
+    cache_key = f"{brand_cfg.brand}:{barcode}:{location_id or ''}"
     start     = time.time()
 
     cached = _cache_get(cache_key)
     if cached:
         ms = round((time.time() - start) * 1000)
-        logger.info("CACHE HIT  brand=%s barcode=%s (%dms)", brand_cfg.brand, barcode, ms)
+        logger.info("CACHE HIT brand=%s barcode=%s location=%s (%dms)", brand_cfg.brand, barcode, location_id, ms)
         return cached
 
     try:
-        result = await provider.get_product(barcode)
+        result = await provider.get_product(barcode, location_id)
         _cache_set(cache_key, result)
         ms = round((time.time() - start) * 1000)
         source = brand_cfg.data_source or DATA_SOURCE
-        logger.info("PROVIDER=%s brand=%s barcode=%s name=%r (%dms)", source, brand_cfg.brand, barcode, result.get("name"), ms)
+        logger.info("PROVIDER=%s brand=%s barcode=%s location=%s name=%r (%dms)", source, brand_cfg.brand, barcode, location_id, result.get("name"), ms)
         return result
     except HTTPException as e:
         ms = round((time.time() - start) * 1000)
         if e.status_code == 404:
-            logger.warning("NOT FOUND  brand=%s barcode=%s (%dms)", brand_cfg.brand, barcode, ms)
+            logger.warning("NOT FOUND brand=%s barcode=%s location=%s (%dms)", brand_cfg.brand, barcode, location_id, ms)
         else:
-            logger.error("ERROR      brand=%s barcode=%s status=%s detail=%s (%dms)", brand_cfg.brand, barcode, e.status_code, e.detail, ms)
+            logger.error("ERROR brand=%s barcode=%s location=%s status=%s detail=%s (%dms)", brand_cfg.brand, barcode, location_id, e.status_code, e.detail, ms)
         raise

@@ -9,6 +9,7 @@ import logoNegro from "../assets/logos/WesternBrothers-Logotipo-Horizontal-Negro
 
 interface ScanScreenProps {
   storeName: string;
+  locationId?: string;
   onResult: (product: Product) => void;
 }
 
@@ -18,7 +19,7 @@ export interface ScanScreenHandle {
 
 const ERROR_TIMEOUT_MS = Number(process.env.NEXT_PUBLIC_ERROR_TIMEOUT) || 2000;
 
-const ScanScreen = forwardRef<ScanScreenHandle, ScanScreenProps>(function ScanScreen({ storeName, onResult }, ref) {
+const ScanScreen = forwardRef<ScanScreenHandle, ScanScreenProps>(function ScanScreen({ storeName, locationId, onResult }, ref) {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [serviceDown, setServiceDown] = useState(false);
@@ -58,7 +59,7 @@ const ScanScreen = forwardRef<ScanScreenHandle, ScanScreenProps>(function ScanSc
     const key = raw.trim();
     setServiceDown(false);
     try {
-      const product = await getProduct(key);
+      const product = await getProduct(key, locationId);
       setError('');
       onResult(product);
     } catch (e) {

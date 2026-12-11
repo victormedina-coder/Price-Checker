@@ -107,6 +107,7 @@ export default function Home() {
       ) : (
         <ScanScreen
           ref={scanScreenRef}
+          locationId={branch ? branch.id : undefined}
           onResult={result => {
             if (branch) setProduct(scopeProductToBranch(result, branch.id));
           }}

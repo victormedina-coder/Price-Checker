@@ -17,7 +17,7 @@ LOCATIONS_QUERY = """
 """
 
 PRODUCT_BY_BARCODE_QUERY = """
-query ProductByBarcode($barcode: String!) {
+query ProductByBarcode($barcode: String!, $locationId: ID, $withLocation: Boolean!) {
   productVariants(first: 1, query: $barcode) {
     edges {
       node {
@@ -27,6 +27,10 @@ query ProductByBarcode($barcode: String!) {
         title
         price
         compareAtPrice
+        contextualPricing(context: {locationId: $locationId}) @include(if: $withLocation) {
+          price { amount }
+          compareAtPrice { amount }
+        }
         availableForSale
         selectedOptions {
           name

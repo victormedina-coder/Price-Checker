@@ -7,6 +7,7 @@ import ScanScreen, { ScanScreenHandle } from "../components/ScanScreen";
 import ResultScreen from "../components/ResultScreen";
 import MaintenanceScreen from "../components/MaintenanceScreen";
 import { Location, Product } from "../lib/types";
+import { scopeProductToBranch } from "../lib/branchStock";
 
 const IDLE_TIMEOUT = 15; // seconds before screensaver
 
@@ -106,7 +107,9 @@ export default function Home() {
       ) : (
         <ScanScreen
           ref={scanScreenRef}
-          onResult={setProduct}
+          onResult={result => {
+            if (branch) setProduct(scopeProductToBranch(result, branch.id));
+          }}
           storeName={storeName}
         />
       )}

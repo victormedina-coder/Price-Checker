@@ -275,8 +275,8 @@ export default function ResultScreen({ product, onBack, storeName }: ResultScree
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {product.all_sizes.map(sz => {
-                  const isSelected = sz === selectedSize;
                   const isAvailable = product.available_sizes?.includes(sz);
+                  const isSelected = sz === selectedSize && isAvailable;
 
                   let bg = 'var(--surface)';
                   let color = 'var(--text)';
@@ -330,6 +330,18 @@ export default function ResultScreen({ product, onBack, storeName }: ResultScree
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {filteredStock.length === 0 && (
+                <div style={{
+                  color: 'var(--error)',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  padding: '10px 14px',
+                  background: 'var(--err-bg)',
+                  borderRadius: 10,
+                }}>
+                  Agotado en esta sucursal · 0 pza
+                </div>
+              )}
               {filteredStock.map(br => (
                 <BranchRow
                   key={br.location_id}

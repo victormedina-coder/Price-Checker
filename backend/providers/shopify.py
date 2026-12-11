@@ -14,10 +14,14 @@ class ShopifyProductAdapter(ProductProvider):
     def __init__(self, brand_cfg: BrandConfig) -> None:
         self.brand_cfg = brand_cfg
 
-    async def get_product(self, barcode: str) -> dict:
+    async def get_product(self, barcode: str, location_id: str | None = None) -> dict:
         data = await shopify_query_with_vars(
             PRODUCT_BY_BARCODE_QUERY,
-            {"barcode": f"barcode:{barcode}"},
+            {
+                "barcode": f"barcode:{barcode}",
+                "locationId": location_id,
+                "withLocation": location_id is not None,
+            },
             self.brand_cfg,
         )
         return self._parse(data)
@@ -98,7 +102,15 @@ class ShopifyProductAdapter(ProductProvider):
             if e["node"]["namespace"] == "custom"
         }
 
-        price, price_sale = resolve_prices(float(node["price"]), node["compareAtPrice"])
+        contextual_pricing = node.get("contextualPricing")
+        if contextual_pricing is not None:
+            current_price = float(contextual_pricing["price"]["amount"])
+            compare_at = contextual_pricing["compareAtPrice"]
+            original_price = compare_at["amount"] if compare_at is not None else None
+        else:
+            current_price = float(node["price"])
+            original_price = node["compareAtPrice"]
+        price, price_sale = resolve_prices(current_price, original_price)
 
         return {
             "name":             product["title"],

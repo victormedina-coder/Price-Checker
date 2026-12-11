@@ -109,7 +109,7 @@ class GoogleSheetsProductAdapter(ProductProvider):
     def __init__(self, brand_cfg: BrandConfig) -> None:
         self.brand_cfg = brand_cfg
 
-    async def get_product(self, barcode: str) -> dict:
+    async def get_product(self, barcode: str, location_id: str | None = None) -> dict:
         data = await _get_cached_data(self.brand_cfg)
 
         # Buscar variante por barcode
